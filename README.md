@@ -32,6 +32,7 @@ strategy-agent https://example.com
 It explores the site, asks six questions, then saves two files in `output`:
 
 - `strategy.html`: the test strategy. It is a single page you can read in a browser, email or print.
+  You can type comments in the tables, then select **Save a copy with comments** to keep them.
 - `site-map.json`: everything the crawler found.
 
 Every risk links to the page or answer it is based on. Anything without evidence is marked as an
