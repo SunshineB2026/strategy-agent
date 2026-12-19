@@ -5,7 +5,7 @@ from sample import ANSWERS, sample_strategy
 
 from strategy_agent.models import PageRecord, SiteMap
 from strategy_agent.report import render_html
-from strategy_agent.strategy import check_evidence
+from strategy_agent.strategy import SECTIONS, check_evidence
 
 
 def make_report(title="Home", summary=None):
@@ -31,8 +31,28 @@ def test_every_link_inside_the_report_has_a_target():
     assert links <= targets
 
 
-def test_marks_risks_without_evidence_as_assumptions():
-    assert make_report().count(">Assumption</span>") == 1
+def test_always_shows_every_testing_section_in_order():
+    html = make_report()
+
+    headings = re.findall(r"<h2>(.+) Testing</h2>", html)
+    assert headings == [section.name for section in SECTIONS]
+    assert headings[:4] == ["Functional", "Integration", "Security", "Performance"]
+    for section in SECTIONS:
+        assert f'<th scope="col">{section.focus}</th>' in html
+
+
+def test_an_empty_section_keeps_its_table():
+    html = make_report()
+    integration = html.split('id="INT"')[1].split("</details>")[0]
+
+    assert '<th scope="col">Service or API</th>' in integration
+    assert "Nothing to show</td>" in integration
+    assert "the team has not said which service owns it" in integration
+
+
+def test_marks_items_without_evidence_as_assumptions():
+    # One risk, one security case, and the item case whose pages are not in this site map.
+    assert make_report().count(">Assumption</span>") == 3
 
 
 def test_website_text_cannot_add_code_to_the_report():

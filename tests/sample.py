@@ -1,6 +1,6 @@
 """A strategy for the practice shop in conftest.py, in the form Claude returns."""
 
-from strategy_agent.strategy import Journey, Risk, Strategy, TestType
+from strategy_agent.strategy import Journey, Risk, Strategy, TestArea, TestCase
 
 ANSWERS = {
     "Who uses this site, and roughly how many people?": "About 2,000 customers a month",
@@ -73,32 +73,171 @@ def sample_strategy() -> Strategy:
                 evidence=[],
             ),
         ],
-        test_types=[
-            TestType(
-                name="Functional",
-                priority="Must",
-                approach="Automate the contact and browsing journeys, including error cases.",
-                tools=["Playwright", "pytest"],
+        functional=TestArea(
+            priority="Must",
+            approach="Automate the contact and browsing journeys, including error cases.",
+            tools=["Playwright", "pytest"],
+            cases=[
+                TestCase(
+                    title="Send a valid message",
+                    focus="Contact form",
+                    priority="Must",
+                    steps=[
+                        "Open the Contact page",
+                        "Enter a valid email address and a message",
+                        "Select Send message",
+                    ],
+                    expected="A confirmation appears and the message reaches the test inbox.",
+                    evidence=["P3", "A2"],
+                ),
+                TestCase(
+                    title="Reject a missing email address",
+                    focus="Contact form",
+                    priority="Must",
+                    steps=[
+                        "Open the Contact page",
+                        "Enter a message but no email address",
+                        "Select Send message",
+                    ],
+                    expected="The form is not sent and the error says an email address is needed.",
+                    evidence=["P3"],
+                ),
+                TestCase(
+                    title="Show offers without errors",
+                    focus="Offers page",
+                    priority="Must",
+                    steps=[
+                        "Open the Offers page with the browser console open",
+                        "Check every offer image",
+                    ],
+                    expected="All images load and the console shows no errors.",
+                    evidence=["P2"],
+                ),
+                TestCase(
+                    title="Move through the item pages",
+                    focus="Item list",
+                    priority="Should",
+                    steps=["Open the first page of items", "Open pages 2 and 3"],
+                    expected="Each page shows different items, with none repeated.",
+                    evidence=["P4", "P5", "P6"],
+                ),
+            ],
+        ),
+        integration=TestArea(
+            priority="Could",
+            approach=(
+                "The crawler saw one stock API call, but the team has not said which service owns "
+                "it. Add cases once that is known."
             ),
-            TestType(
-                name="API",
-                priority="Must",
-                approach="Check the stock API's replies, errors and response time.",
-                tools=["pytest"],
-            ),
-            TestType(
-                name="Accessibility",
-                priority="Should",
-                approach="Run automated checks on every page, then test by keyboard.",
-                tools=["axe-core", "NVDA"],
-            ),
-            TestType(
-                name="Performance",
-                priority="Could",
-                approach="Measure load times at the expected monthly traffic.",
-                tools=["Locust"],
-            ),
-        ],
+            tools=[],
+            cases=[],
+        ),
+        performance=TestArea(
+            priority="Should",
+            approach="Measure the main pages against the published Core Web Vitals thresholds.",
+            tools=["Lighthouse"],
+            cases=[
+                TestCase(
+                    title="Home page loads quickly on a phone",
+                    focus="Largest Contentful Paint",
+                    priority="Should",
+                    steps=[
+                        "Run Lighthouse with the mobile profile five times",
+                        "Take the middle result",
+                    ],
+                    expected="Largest Contentful Paint is 2.5 seconds or less.",
+                    evidence=["P1"],
+                ),
+            ],
+        ),
+        security=TestArea(
+            priority="Must",
+            approach="Use passive checks, and test the contact form only in a test environment.",
+            tools=["OWASP ZAP"],
+            cases=[
+                TestCase(
+                    title="Contact form treats code as plain text",
+                    focus="Script injection",
+                    priority="Must",
+                    steps=[
+                        "In the test environment, enter a script tag as the message",
+                        "Send it and open the message in the inbox",
+                    ],
+                    expected="The script appears as text and does not run.",
+                    evidence=["P3"],
+                ),
+                TestCase(
+                    title="Repeated messages are limited",
+                    focus="Spam and flooding",
+                    priority="Could",
+                    steps=["In the test environment, send 50 messages in a minute"],
+                    expected="Later messages are refused with a clear explanation.",
+                    evidence=[],
+                ),
+            ],
+        ),
+        accessibility=TestArea(
+            priority="Should",
+            approach="Scan every page, then test by hand with a keyboard and screen reader.",
+            tools=["axe-core", "NVDA"],
+            cases=[
+                TestCase(
+                    title="Complete the contact form by keyboard",
+                    focus="2.1.1 Keyboard",
+                    priority="Must",
+                    steps=[
+                        "Open the Contact page",
+                        "Use only Tab, typing and Enter to send a message",
+                    ],
+                    expected="Every field and the button can be reached, and focus is visible.",
+                    evidence=["P3"],
+                ),
+                TestCase(
+                    title="Offer images have descriptions",
+                    focus="1.1.1 Non-text Content",
+                    priority="Should",
+                    steps=["Open the Offers page with a screen reader", "Move to each image"],
+                    expected="Each image is read out with a useful description.",
+                    evidence=["P2"],
+                ),
+            ],
+        ),
+        privacy=TestArea(
+            priority="Should",
+            approach="Follow an email address from the form to where it is stored.",
+            tools=["Browser developer tools"],
+            cases=[
+                TestCase(
+                    title="Email addresses stay out of web addresses",
+                    focus="Customer email address",
+                    priority="Must",
+                    steps=["Open the network tab", "Send a message from the Contact page"],
+                    expected="No request has the email address in its web address.",
+                    evidence=["P3"],
+                )
+            ],
+        ),
+        compatibility=TestArea(
+            priority="Could",
+            approach="Not planned yet, because the team has not said which browsers customers use.",
+            tools=[],
+            cases=[],
+        ),
+        content=TestArea(
+            priority="Should",
+            approach="Check every link and page title after each release.",
+            tools=["Playwright"],
+            cases=[
+                TestCase(
+                    title="No links lead to missing pages",
+                    focus="Old page link",
+                    priority="Should",
+                    steps=["Open each link on the home page"],
+                    expected="Every link opens a working page.",
+                    evidence=["P1", "P7"],
+                )
+            ],
+        ),
         journeys=[
             Journey(
                 name="Send a message",

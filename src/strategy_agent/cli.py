@@ -79,7 +79,7 @@ def main(
     )
     if site_map.hit_page_limit:
         typer.echo(f"Stopped at the page limit. {len(site_map.not_visited)} more pages were found.")
-    typer.echo(f"Saved to {target}")
+    typer.echo(f"Saved to {target.resolve()}")
 
     if crawl_only:
         return
@@ -101,4 +101,4 @@ def main(
         raise typer.Exit(1) from error
     report = output / "strategy.html"
     report.write_text(render_html(strategy, site_map, answers), encoding="utf-8")
-    typer.echo(f"Saved to {report}. Open it in your browser.")
+    typer.echo(f"Saved to {report.resolve()}. Open it in your browser.")

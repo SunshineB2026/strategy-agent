@@ -47,6 +47,7 @@ READ_PAGE = """
       (el.labels && el.labels[0] && el.labels[0].innerText)
       || el.getAttribute("aria-label") || el.getAttribute("placeholder")),
     required: el.required || el.getAttribute("aria-required") === "true",
+    visible: visible(el),
   });
   const isSubmit = (el) =>
     el.matches("button, input") && ["submit", "image"].includes(el.type);
@@ -60,7 +61,7 @@ READ_PAGE = """
       [...document.querySelectorAll(buttonSelector)].filter(visible).map(buttonText), 50),
     forms: [...document.forms].slice(0, 20).map((form) => ({
       action: form.getAttribute("action") || "",
-      method: (form.getAttribute("method") || "get").toUpperCase(),
+      method: (form.getAttribute("method") || "").toUpperCase() || "not stated",
       fields: [...form.elements].filter(isField).slice(0, 60).map(readField),
       submit_text: buttonText([...form.elements].find(isSubmit) || document.createElement("i")),
     })),

@@ -100,3 +100,9 @@ def test_facts_leave_out_empty_values(site_map):
 
     assert "forms" not in page
     assert page["status"] == 200
+
+
+def test_load_time_of_the_first_page_is_not_compared(site_map):
+    pages = build_facts(site_map, {})["pages"]
+
+    assert ["load_ms" in page for page in pages] == [False, True, True]

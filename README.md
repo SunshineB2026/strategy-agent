@@ -35,7 +35,11 @@ It explores the site, asks six questions, then saves two files in `output`:
   You can type comments in the tables, then select **Save a copy with comments** to keep them.
 - `site-map.json`: everything the crawler found.
 
-Every risk links to the page or answer it is based on. Anything without evidence is marked as an
+Every report has the same eight testing sections, in the same order: functional, integration,
+security, performance, accessibility, privacy and consent, browser and device, and content and
+links. If a section has no test cases, its table says "Nothing to show" and the report says why.
+
+Every risk and test case links to the page or answer it is based on. Anything without evidence is marked as an
 assumption.
 
 Writing the strategy needs a Claude API key. Copy `.env.example` to `.env` and add your key. Each

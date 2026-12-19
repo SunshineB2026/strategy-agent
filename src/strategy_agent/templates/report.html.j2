@@ -16,6 +16,7 @@
 {% endmacro %}
 {% macro badge(text) %}<span class="badge {{ {"High": "red", "Must": "red", "Medium": "amber", "Should": "amber"}.get(text, "green") }}">{{ text }}</span>{% endmacro %}
 {% set levels = strategy.risks | map(attribute="level") | list %}
+{% set case_count = strategy.areas | map(attribute=1) | map(attribute="cases") | map("length") | sum %}
 {% set assumed = strategy.risks | rejectattr("evidence") | list | length %}
 {% set faulty = namespace(count=0) %}
 {% for page in site_map.pages if page.console_errors or page.failed_requests or page.accessibility_issues or (page.status or 0) >= 400 %}
@@ -54,18 +55,36 @@ summary { cursor: pointer; margin: 2rem 0 .4rem; list-style: none; width: fit-co
 summary::-webkit-details-marker { display: none; }
 summary::before { content: "\25B8"; color: var(--grey); display: inline-block; width: 1.25rem; }
 [open] > summary::before { content: "\25BE"; }
-h2 { display: inline; font-size: 1.15rem; }
+h2 { display: inline; margin: 0; font-size: 1.15rem; }
 .line { font-family: Consolas, Menlo, monospace; font-size: .85rem; background: var(--head); border-radius: 4px; padding: .5rem .75rem; margin: .5rem 0; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 60rem; background: #fff; font-size: .875rem; margin: .5rem 0; table-layout: fixed; }
 table.narrow { min-width: 34rem; }
 th, td { border: 1px solid var(--line); padding: .5rem .6rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 thead th { background: var(--head); }
-tbody th { font-weight: 400; }
+tbody th { font-weight: 400; white-space: nowrap; }
 td p { margin: .25rem 0 0; }
 td ul, td ol, .meta ul { margin: 0; padding-left: 1.2rem; }
 tr.assumed > * { background: #f9fafb; }
 tr:target > * { background: #e0e7ff; }
+.FUN { --area: #1a1f71; --tint: #eceefb; } .INT { --area: #0f5f66; --tint: #e6f3f4; }
+.SEC { --area: #8f2a1e; --tint: #fbecea; } .PER { --area: #7a4b00; --tint: #fbf1df; }
+.ACC { --area: #5b2a86; --tint: #f3ebfa; } .PRI { --area: #23613a; --tint: #e8f4ec; }
+.COM { --area: #3d4a5c; --tint: #edf0f4; } .CON { --area: #86295a; --tint: #f9eaf2; }
+.coverage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem .75rem; }
+.coverage a { display: flex; justify-content: space-between; gap: .75rem; background: var(--tint); color: var(--area); border-radius: 6px; padding: .5rem .8rem; font-size: .9rem; text-decoration: none; }
+.coverage a:hover b { text-decoration: underline; }
+.coverage .none { background: #fff; outline: 1px dashed var(--area); outline-offset: -1px; }
+.area { margin-top: 2rem; background: #fff; border: 1px solid var(--area); border-radius: 8px; overflow: hidden; }
+.area summary { display: flex; align-items: baseline; width: auto; margin: 0; padding: .7rem 1rem; background: var(--area); color: #fff; }
+.area summary::before { color: #fff; flex: none; } .area summary span { margin-left: auto; font-size: .9rem; }
+.area summary:focus-visible { outline-color: #fff; outline-offset: -5px; }
+.about { background: var(--tint); padding: .8rem 1rem; font-size: .9rem; }
+.covers { margin: 0 0 .5rem; color: var(--area); font-weight: 600; font-size: 1rem; }
+.about dl { display: grid; grid-template-columns: 9rem minmax(0, 2fr) minmax(0, 1fr); gap: .5rem 1.5rem; margin: 0; }
+.about dt { font-weight: 600; } .about dd { margin: 0; overflow-wrap: anywhere; }
+.area table { margin: 0; } .area th:first-child, .area td:first-child { border-left: 0; } .area th:last-child, .area td:last-child { border-right: 0; } .area tr:last-child > * { border-bottom: 0; }
+.empty { text-align: center; color: var(--grey); padding: 1.5rem; }
 .badge { display: inline-block; padding: .1rem .55rem; border-radius: 10px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
 .badge.red { background: #fee2e2; color: var(--red); } .badge.amber { background: #fef3c7; color: var(--amber); }
 .badge.green { background: #dcfce7; color: var(--green); } .badge.grey { background: #e5e7eb; color: #4b5563; }
@@ -73,12 +92,13 @@ td.comments, tr.assumed > td.comments { background: #fffef5; white-space: pre-wr
 .comments:empty::before { content: attr(data-hint); color: #6b7280; }
 button { background: var(--navy); color: #fff; border: 0; border-radius: 6px; padding: .55rem .9rem; font: inherit; font-size: .9rem; cursor: pointer; margin-top: .3rem; }
 footer { color: var(--grey); font-size: .85rem; margin-top: 2rem; }
-@media (max-width: 40rem) { .wrap { padding: 1.25rem 1rem; } h1 { font-size: 1.5rem; } }
+@media (max-width: 62rem) { .coverage { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .coverage { grid-template-columns: 1fr; } .wrap { padding: 1.25rem 1rem; } h1 { font-size: 1.5rem; } .about dl { grid-template-columns: 1fr; } }
 @media print {
   @page { size: A4 landscape; margin: 12mm; }
   body { background: #fff; } .wrap { max-width: none; padding: 0; }
   button, summary::before { display: none; } .comments:empty::before { content: ""; }
-  table, table.narrow { min-width: 0; } .scroll { overflow: visible; }
+  table, table.narrow { min-width: 0; font-size: .75rem; } .badge { font-size: .7rem; } .about { break-after: avoid; } .scroll, .area { overflow: visible; }
   tr, .stat { break-inside: avoid; } summary, .line { break-after: avoid; }
   * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
@@ -105,10 +125,16 @@ footer { color: var(--grey); font-size: .85rem; margin-top: 2rem; }
 <div class="stat red"><b>{{ levels | select("equalto", "High") | list | length }}</b>High risks</div>
 <div class="stat amber"><b>{{ levels | select("equalto", "Medium") | list | length }}</b>Medium risks</div>
 <div class="stat green"><b>{{ levels | select("equalto", "Low") | list | length }}</b>Low risks</div>
-<div class="stat grey"><b>{{ assumed }}</b>Risks assumed</div>
+<div class="stat green"><b>{{ case_count }}</b>Test cases</div>
 <div class="stat amber"><b>{{ faulty.count }}</b>Pages with problems</div>
 <div class="stat grey"><b>{{ strategy.open_questions | length }}</b>Open questions</div>
 </div>
+
+<nav class="coverage" aria-label="Testing sections">
+{% for section, area in strategy.areas %}
+<a href="#{{ section.prefix }}" class="{{ section.prefix }}{{ " none" if not area.cases }}"><b>{{ section.name }}</b> {{ area.cases | length or "Nothing to show" }}</a>
+{% endfor %}
+</nav>
 
 <details open><summary><h2>Risks ({{ strategy.risks | length }})</h2></summary>
 <div class="line">RISKS: {{ strategy.risks | length }} found, {{ strategy.risks | length - assumed }} with evidence, {{ assumed }} assumed</div>
@@ -121,16 +147,30 @@ footer { color: var(--grey); font-size: .85rem; margin-top: 2rem; }
 {% endfor %}
 </tbody></table></div></details>
 
-<details open><summary><h2>Test Types ({{ strategy.test_types | length }})</h2></summary>
+{% for section, area in strategy.areas %}
+<details open id="{{ section.prefix }}" class="area {{ section.prefix }}"><summary><h2>{{ section.name }} Testing</h2><span>{{ plural(area.cases | length, "test case") }}</span></summary>
+<div class="about">
+<p class="covers">{{ section.covers }}</p>
+<dl>
+<div><dt>Priority</dt><dd>{{ badge(area.priority) if area.cases else "None set" }}</dd></div>
+<div><dt>Approach</dt><dd>{{ area.approach }}</dd></div>
+<div><dt>Tools</dt><dd>{{ area.tools | join(", ") or "None" }}</dd></div>
+</dl>
+</div>
 <div class="scroll"><table>
-<colgroup><col style="width:4%"><col style="width:15%"><col style="width:9%"><col style="width:40%"><col style="width:17%"><col style="width:15%"></colgroup>
-<thead><tr><th scope="col">ID</th><th scope="col">Type</th><th scope="col">Priority</th><th scope="col">Approach</th><th scope="col">Tools</th><th scope="col">Comments</th></tr></thead>
+<colgroup><col style="width:7%"><col style="width:17%"><col style="width:12%"><col style="width:8%"><col style="width:20%"><col style="width:16%"><col style="width:9%"><col style="width:11%"></colgroup>
+<thead><tr><th scope="col">ID</th><th scope="col">Test case</th><th scope="col">{{ section.focus }}</th><th scope="col">Priority</th><th scope="col">Steps</th><th scope="col">Expected result</th><th scope="col">Evidence</th><th scope="col">Comments</th></tr></thead>
 <tbody>
-{% for type in strategy.test_types %}
-<tr><th scope="row">T{{ loop.index }}</th><td><b>{{ type.name }}</b></td><td>{{ badge(type.priority) }}</td><td>{{ type.approach }}</td><td>{{ type.tools | join(", ") }}</td>{{ comment("T%d" | format(loop.index)) }}</tr>
+{% for case in area.cases %}
+{% set id = "%s-%02d" | format(section.prefix, loop.index) %}
+<tr{% if not case.evidence %} class="assumed"{% endif %}><th scope="row">{{ id }}</th><td><b>{{ case.title }}</b></td><td>{{ case.focus }}</td><td>{{ badge(case.priority) }}</td><td><ol>{% for step in case.steps %}<li>{{ step }}</li>{% endfor %}</ol></td><td>{{ case.expected }}</td><td>{{ evidence(case.evidence) }}</td>{{ comment(id) }}</tr>
+{% else %}
+<tr><td colspan="8" class="empty">Nothing to show</td></tr>
 {% endfor %}
-</tbody></table></div></details>
+</tbody></table></div>
+</details>
 
+{% endfor %}
 <details open><summary><h2>Key Journeys ({{ strategy.journeys | length }})</h2></summary>
 <div class="scroll"><table>
 <colgroup><col style="width:4%"><col style="width:22%"><col style="width:48%"><col style="width:11%"><col style="width:15%"></colgroup>

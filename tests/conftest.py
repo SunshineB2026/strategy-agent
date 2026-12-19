@@ -27,6 +27,8 @@ CONTACT = """<!doctype html><html lang="en"><head><title>Contact</title></head><
 
 BROKEN_SCRIPT = """<!doctype html><html lang="en"><head><title>Offers</title></head><body>
 <h1>Offers</h1><img src="/gone.png">
+<form><input name="code" aria-label="Code">
+<input name="trap" aria-label="Trap" style="display:none"></form>
 <script>throw new Error("offer failed")</script></body></html>"""
 
 PAGES = {"/": HOME, "/contact": CONTACT, "/broken-script": BROKEN_SCRIPT}

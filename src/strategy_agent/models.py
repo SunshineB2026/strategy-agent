@@ -8,6 +8,7 @@ class FormField(BaseModel):
     type: str
     label: str
     required: bool
+    visible: bool = True
 
 
 class Form(BaseModel):

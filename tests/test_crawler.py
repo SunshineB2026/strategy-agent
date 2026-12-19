@@ -54,6 +54,8 @@ def test_records_forms(shop, pages):
         ("message", "textarea", "Message", False),
     ]
     assert [field.label for field in contact.loose_fields] == ["Search"]
+    assert pages["/broken-script"].forms[0].method == "not stated"
+    assert [field.visible for field in pages["/broken-script"].forms[0].fields] == [True, False]
 
 
 def test_records_faults(pages):
